@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcaea songlist.json ⇄ project.arcproj 转换器</title>
+<style>
+  :root{
+    --bg:#0e1116; --bg2:#151a22; --bg3:#1b2230; --line:#2a3342;
+    --fg:#e6edf6; --dim:#8b9bad; --accent:#6ea8ff; --accent2:#7ee2b8;
+    --warn:#f0b545; --bad:#f2777a; --ok:#7ee2b8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:22px 22px 60px;
+  }
+  header{max-width:1520px;margin:0 auto 18px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:.2px}
+  h2{font-size:14px;margin:0 0 10px;color:var(--accent);font-weight:600;letter-spacing:.3px}
+  h3{font-size:13px;margin:16px 0 8px;color:var(--dim);font-weight:600}
+  .sub{color:var(--dim);font-size:12.5px;margin:0}
+  main{max-width:1520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+  textarea{
+    width:100%;height:430px;resize:vertical;
+    background:#0b0f14;color:#d7e3f4;border:1px solid var(--line);border-radius:9px;
+    padding:11px 12px;font:12.5px/1.55 "Cascadia Mono",Consolas,"Courier New",monospace;
+    tab-size:2;white-space:pre;overflow:auto;
+  }
+  textarea:focus{outline:none;border-color:var(--accent)}
+  textarea.drop{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(126,226,184,.18) inset}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+  button{
+    background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+    padding:8px 13px;font:13px/1 inherit;cursor:pointer;transition:.13s;
+  }
+  button:hover{background:#223047;border-color:#3c4c66}
+  button.primary{background:#1f4f8f;border-color:#2f6fc0;color:#eaf3ff;font-weight:600}
+  button.primary:hover{background:#255fa8}
+  button.go{background:#1d5c46;border-color:#2a7f61;color:#e6fff6;font-weight:600}
+  button.go:hover{background:#24705a}
+  button.small{padding:5px 10px;font-size:12px}
+  .ghost{background:transparent}
+  .hint{color:var(--dim);font-size:12px;margin-left:auto}
+  label.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;
+    background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+  label.file:hover{border-color:#3c4c66}
+  label.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px}
+  .field{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .field>span{font-size:11.5px;color:var(--dim)}
+  input[type=text],input[type=number]{
+    background:#0b0f14;border:1px solid var(--line);border-radius:7px;color:var(--fg);
+    padding:6px 9px;font:12.5px/1.4 "Cascadia Mono",Consolas,monospace;width:100%;
+  }
+  input:focus{outline:none;border-color:var(--accent)}
+  #status{font-size:12.5px;min-height:20px;margin-left:2px}
+  #status.err{color:var(--bad)}
+  #status.ok{color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #222b38;vertical-align:top}
+  th{color:var(--dim);font-weight:600;white-space:nowrap;background:#131922}
+  td.mono,th.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:12px}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11px;line-height:1.7;white-space:nowrap}
+  .tag.eq{background:rgba(126,226,184,.12);color:var(--ok);border:1px solid rgba(126,226,184,.3)}
+  .tag.diff{background:rgba(240,181,69,.12);color:var(--warn);border:1px solid rgba(240,181,69,.32)}
+  .tag.empty{background:rgba(139,155,173,.1);color:var(--dim);border:1px solid rgba(139,155,173,.25)}
+  .tag.info{background:rgba(110,168,255,.1);color:var(--accent);border:1px solid rgba(110,168,255,.3)}
+  .muted{color:var(--dim)}
+  code{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:0 5px;
+    font-family:"Cascadia Mono",Consolas,monospace;font-size:12px;color:#b9d3f5}
+  .scroll{overflow-x:auto}
+  ul.tight{margin:6px 0 0;padding-left:18px}
+  ul.tight li{margin:3px 0}
+  .legend{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+  h2 .muted{font-weight:400;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arcaea <code>songlist.json</code> ⇄ <code>project.arcproj</code></h1>
+  <p class="sub">双向转换 · 字段对照 · 一致性检查</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="row" style="margin-top:0">
+      <label class="file">songlist.json<input type="file" id="fileSl" accept=".json,application/json"></label>
+      <label class="file">project.arcproj<input type="file" id="filePj"></label>
+      <button id="btnCheckTop" class="ghost">一致性检查</button>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>songlist.json <span class="muted">songs[]</span></h2>
+      <textarea id="slText" spellcheck="false" wrap="off"></textarea>
+      <div class="row">
+        <button id="btnSlCopy" class="ghost small">复制</button>
+        <button id="btnSlDl" class="ghost small">下载</button>
+        <button id="btnSlClear" class="ghost small">清空</button>
+        <span class="hint" id="slHint"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>project.arcproj <span class="muted">charts[]</span></h2>
+      <textarea id="pjText" spellcheck="false" wrap="off"></textarea>
+      <div class="row">
+        <button id="btnPjCopy" class="ghost small">复制</button>
+        <button id="btnPjDl" class="ghost small">下载</button>
+        <button id="btnPjClear" class="ghost small">清空</button>
+        <span class="hint" id="pjHint"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>参数</h2>
+    <div class="fields">
+      <label class="field"><span>歌曲 id</span><input type="text" id="optId" placeholder="LEMONADE"></label>
+      <label class="field"><span>曲名 en</span><input type="text" id="optTitle" placeholder="LEMONADE"></label>
+      <label class="field"><span>曲师</span><input type="text" id="optArtist" placeholder="aespa"></label>
+      <label class="field"><span>bg</span><input type="text" id="optBg" placeholder="base_conflict"></label>
+      <label class="field"><span>set</span><input type="text" id="optSet" placeholder="base"></label>
+      <label class="field"><span>side</span><input type="text" id="optSide" placeholder="1"></label>
+      <label class="field"><span>version</span><input type="text" id="optVersion" placeholder="7.0"></label>
+      <label class="field"><span>date</span><input type="text" id="optDate" placeholder="1796569248"></label>
+      <label class="field"><span>audioPath</span><input type="text" id="optAudio" placeholder="base.ogg"></label>
+      <label class="field"><span>jacketPath</span><input type="text" id="optJacket" placeholder="base.jpg"></label>
+      <label class="field"><span>previewEnd</span><input type="text" id="optPreview" placeholder="30000"></label>
+      <label class="field"><span>baseBpm</span><input type="text" id="optBaseBpm" placeholder="128.009995"></label>
+      <label class="field"><span>谱面编号</span><input type="text" id="optAff" placeholder="2,4"></label>
+      <label class="field"><span>档位数</span><input type="text" id="optCount" placeholder="3/4/5"></label>
+      <label class="field"><span>档位别名</span><input type="text" id="optAlias" placeholder="3:1"></label>
+      <label class="field"><span>主档位</span><input type="text" id="optPrimary" placeholder="2"></label>
+    </div>
+    <div class="row">
+      <button id="btnToPj" class="primary">songlist.json → project.arcproj</button>
+      <button id="btnToSl" class="go">project.arcproj → songlist.json</button>
+      <button id="btnCheck">一致性检查</button>
+      <span id="status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="reportCard" style="display:none">
+    <h2>检查结果</h2>
+    <div id="report"></div>
+  </section>
+
+  <section class="card">
+    <h2>字段对照</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th style="width:110px">信息</th><th>songlist.json</th><th>project.arcproj</th><th style="width:30%">映射</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>曲名</td><td class="mono">songs[].title_localized.en</td><td class="mono">charts[].title</td><td class="mono">en ⇄ title</td></tr>
+          <tr><td>曲师</td><td class="mono">songs[].artist</td><td class="mono">charts[].composer</td><td class="mono">artist ⇄ composer</td></tr>
+          <tr><td>谱师</td><td class="mono">difficulties[].chartDesigner</td><td class="mono">charts[].alias / charter</td><td class="mono">alias 优先，无则 charter；档位按 chartPath 定</td></tr>
+          <tr><td>BPM</td><td class="mono">bpm / bpm_base</td><td class="mono">bpmText / baseBpm</td><td class="mono">128.012 ⇄ 128.009995（float32）</td></tr>
+          <tr><td>音频</td><td class="mono">base.ogg</td><td class="mono">charts[].audioPath</td><td class="mono">约定 ⇄ 显式</td></tr>
+          <tr><td>曲绘</td><td class="mono">bg → base.jpg / base_256.jpg</td><td class="mono">charts[].jacketPath</td><td class="mono">bg ⇄ jacketPath</td></tr>
+          <tr><td>难度档位</td><td class="mono">difficulties[].ratingClass</td><td class="mono">charts[].difficulty</td><td class="mono">0 Past · 1 Present · 2 Future · 3 Beyond · 4 Eternal</td></tr>
+          <tr><td>谱面文件</td><td class="mono">ratingClass → N.aff</td><td class="mono">charts[].chartPath</td><td class="mono">2.aff=Future · 3.aff=Beyond · 4.aff=Eternal</td></tr>
+          <tr><td>档位别名</td><td class="mono">difficulties[].ratingClassAlias</td><td class="muted">—</td><td class="mono">仅 songlist：如 3 + alias 1</td></tr>
+          <tr><td>定数</td><td class="mono">difficulties[].rating</td><td class="mono">difficulty 里的数字</td><td class="mono">Future 9 ⇄ rating 9</td></tr>
+          <tr><td>预览终点</td><td class="mono">audioPreviewEnd</td><td class="mono">previewEnd</td><td class="mono">ms，同一含义</td></tr>
+          <tr><td>结构</td><td class="mono">songs[] → difficulties[]</td><td class="mono">charts[]</td><td class="mono">一首歌 · 每档一个对象</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>单侧字段</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th style="width:50%">仅 songlist.json</th><th>仅 project.arcproj</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">idx / set / purchase / side / bg</td><td class="mono">lastOpenedChartPath / difficultyColor</td></tr>
+          <tr><td class="mono">date / version / audioPreview</td><td class="mono">syncBaseBpm</td></tr>
+          <tr><td class="mono">difficulties[].ratingClassAlias</td><td class="mono">lastWorkingTiming</td></tr>
+          <tr><td class="mono">jacketDesigner</td><td class="muted">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   数据与核心转换逻辑（纯函数，无 DOM 依赖）
+   ============================================================ */
+/* ===== CORE:START ===== */
+var DIFF_TABLE = [
+  { cls: 0, name: 'Past',    color: '#4C6B9BFF' },
+  { cls: 1, name: 'Present', color: '#8E4C9BFF' },
+  { cls: 2, name: 'Future',  color: '#482B54FF' },
+  { cls: 3, name: 'Beyond',  color: '#B03030FF' },
+  { cls: 4, name: 'Eternal', color: '#433455FF' }
+];
+
+function diffByClass(c) {
+  c = Number(c);
+  for (var i = 0; i < DIFF_TABLE.length; i++) if (DIFF_TABLE[i].cls === c) return DIFF_TABLE[i];
+  return { cls: c, name: 'D' + c, color: '#888888FF' };
+}
+function diffByName(n) {
+  var t = String(n == null ? '' : n).trim().toLowerCase();
+  for (var i = 0; i < DIFF_TABLE.length; i++) if (DIFF_TABLE[i].name.toLowerCase() === t) return DIFF_TABLE[i];
+  return null;
+}
+/* "Future ?" / "Future 9" / "Beyond 10+" -> { cls, name, rating } */
+function parseDifficultyLabel(text) {
+  var s = String(text == null ? '' : text).trim();
+  var m = /^([A-Za-z]+)\s*(.*)$/.exec(s);
+  var name = m ? m[1] : s;
+  var rest = m ? m[2].trim() : '';
+  var d = diffByName(name);
+  var rating = -1;
+  if (/^[+-]?\d+(\.\d+)?$/.test(rest)) rating = Number(rest);
+  else if (/^[+-]?\d+(\.\d+)?\+$/.test(rest)) rating = Number(rest.slice(0, -1));
+  else if (rest !== '' && rest !== '?') { var n2 = parseFloat(rest); if (isFinite(n2)) rating = n2; }
+  return { cls: d ? d.cls : null, name: d ? d.name : name, rating: rating };
+}
+function formatDifficultyLabel(cls, rating) {
+  var d = diffByClass(cls);
+  var r = (typeof rating === 'number' && rating > 0) ? String(rating) : '?';
+  return d.name + ' ' + r;
+}
+function fround6(x) {
+  var v = Math.fround(Number(x));
+  if (!isFinite(v)) return 0;
+  return Number(v.toFixed(6));
+}
+function uniqNum(arr) {
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var n = Number(arr[i]);
+    if (!isFinite(n) || n < 0) continue;
+    if (out.indexOf(n) < 0) out.push(n);
+  }
+  out.sort(function (a, b) { return a - b; });
+  return out;
+}
+function hasAlias(map, cls) {
+  if (!map) return false;
+  var v = map[cls];
+  return v !== undefined && v !== null && String(v).trim() !== '';
+}
+function baseOf(p) {
+  var s = String(p == null ? '' : p);
+  var i = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
+  s = i >= 0 ? s.slice(i + 1) : s;
+  var dot = s.lastIndexOf('.');
+  return dot > 0 ? s.slice(0, dot) : s;
+}
+function trimNum(v) {
+  var n = Number(v);
+  if (!isFinite(n)) return v;
+  if (Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n);
+  return Number(n.toFixed(6));
+}
+
+/* ---------- YAML-lite：解析 project.arcproj ---------- */
+function yamlScalar(v) {
+  v = v.trim();
+  if (v === '') return '';
+  if (v.length > 1 && v.charAt(0) === "'" && v.charAt(v.length - 1) === "'") return v.slice(1, -1).replace(/''/g, "'");
+  if (v.length > 1 && v.charAt(0) === '"' && v.charAt(v.length - 1) === '"') return v.slice(1, -1).replace(/\\"/g, '"');
+  if (/^(true|false)$/i.test(v)) return v.toLowerCase() === 'true';
+  if (/^[+-]?\d+(\.\d+)?$/.test(v)) return Number(v);
+  if (v === 'null' || v === '~') return null;
+  return v;
+}
+function parseArcProj(text) {
+  var out = { charts: [] };
+  var cur = null;
+  var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var raw = lines[i];
+    if (!raw.trim()) continue;
+    if (/^\s*#/.test(raw)) continue;
+    var m;
+    if ((m = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(raw))) {          /* 顶层键 */
+      if (m[1] === 'charts') { cur = null; continue; }
+      out[m[1]] = yamlScalar(m[2]);
+      continue;
+    }
+    if ((m = /^-\s+([A-Za-z_][\w-]*):\s*(.*)$/.exec(raw))) {      /* 新列表项 */
+      cur = {};
+      cur[m[1]] = yamlScalar(m[2]);
+      out.charts.push(cur);
+      continue;
+    }
+    if ((m = /^\s+([A-Za-z_][\w-]*):\s*(.*)$/.exec(raw))) {       /* 列表项属性 */
+      if (cur) cur[m[1]] = yamlScalar(m[2]);
+      continue;
+    }
+    if (/^\s*-\s*$/.test(raw)) { cur = {}; out.charts.push(cur); }
+  }
+  return out;
+}
+
+/* ---------- YAML-lite：序列化 project.arcproj ---------- */
+/* 序列化按对象自身键序输出（解析时即文件原序，保证逐字节回环）。
+   新建 chart 时的赋值顺序：chartPath, audioPath, jacketPath, baseBpm, bpmText, syncBaseBpm,
+   title, composer, charter, alias, difficulty, difficultyColor, lastWorkingTiming, previewEnd。 */
+
+function yamlNeedsQuote(s) {
+  if (s === '') return false;
+  if (/^[#&*!|>@`%]/.test(s)) return true;          /* 这些开头必须引号 */
+  if (/^(?:-\s|:\s|\?\s)/.test(s)) return true;
+  if (/: /.test(s) || / #/.test(s)) return true;
+  if (/[\n\t\r]/.test(s)) return true;
+  if (/^\s|\s$/.test(s)) return true;
+  if (/^(true|false|null|~|yes|no)$/i.test(s)) return true;
+  return false;                                     /* 4.aff / 128.012 / N/A 保持裸写，与原文件一致 */
+}
+function yamlFmt(v) {
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return isFinite(v) ? String(trimNum(v)) : '0';
+  if (v === null || v === undefined) return '';
+  var s = String(v);
+  return yamlNeedsQuote(s) ? "'" + s.replace(/'/g, "''") + "'" : s;
+}
+function withEol(text, eol) {
+  var e = eol || '\r\n';                       /* 原文件都是 CRLF，默认保持一致 */
+  return String(text).replace(/\r\n?/g, '\n').replace(/\n/g, e);
+}
+function serializeArcProj(p, eol) {
+  p = p || {};
+  var L = [];
+  var k;
+  for (k in p) {                                  /* 顶层标量按原键序输出，charts 固定放最后 */
+    if (!Object.prototype.hasOwnProperty.call(p, k) || k === 'charts') continue;
+    if (p[k] !== undefined && p[k] !== null && p[k] !== '') L.push(k + ': ' + yamlFmt(p[k]));
+  }
+  L.push('charts:');
+  var charts = p.charts || [];
+  for (var c = 0; c < charts.length; c++) {
+    var ch = charts[c] || {};
+    var keys = [];
+    for (k in ch) if (Object.prototype.hasOwnProperty.call(ch, k) && ch[k] !== undefined) keys.push(k);
+    var first = true;
+    for (var i = 0; i < keys.length; i++) {
+      var line = keys[i] + ': ' + yamlFmt(ch[keys[i]]);
+      L.push(first ? '- ' + line : '  ' + line);
+      first = false;
+    }
+  }
+  return withEol(L.join('\n') + '\n', eol);
+}
+
+/* ---------- songlist.json ---------- */
+function parseSongList(text) {
+  var data = JSON.parse(String(text == null ? '' : text));
+  if (Array.isArray(data)) return { songs: data, shape: 'array' };
+  if (data && Array.isArray(data.songs)) return { songs: data.songs, shape: 'object', raw: data };
+  if (data && typeof data === 'object') return { songs: [data], shape: 'object' };
+  throw new Error('songlist.json 结构无法识别');
+}
+function serializeSongList(songs, shape, eol) {
+  var out;
+  if (shape === 'array') out = songs;
+  else out = { songs: songs };
+  return withEol(JSON.stringify(out, null, 2) + '\n', eol);
+}
+
+/* ---------- songlist.json → project.arcproj ---------- */
+function songlistToArcproj(sl, opt) {
+  opt = opt || {};
+  var songs = (sl && sl.songs) || [];
+  if (!songs.length) throw new Error('songlist 里没有歌曲对象');
+  var s = songs[opt.songIndex || 0];
+  if (!s) throw new Error('songIndex 超出范围');
+
+  var tl = s.title_localized || {};
+  var title = (opt.title || '').trim() || tl.en || tl.ja || tl.zh || s.id || 'Untitled';
+  var composer = (opt.composer || '').trim() || s.artist || 'N/A';
+
+  var bpmText = String(s.bpm != null && s.bpm !== '' ? s.bpm : (s.bpm_base != null ? s.bpm_base : '120'));
+  var baseBpm;
+  if (opt.baseBpm !== undefined && opt.baseBpm !== null && String(opt.baseBpm).trim() !== '') baseBpm = trimNum(opt.baseBpm);
+  else baseBpm = fround6(bpmText);
+
+  var audioPath = (opt.audioPath || '').trim() || 'base.ogg';
+  var jacketPath = (opt.jacketPath || '').trim() || 'base.jpg';
+  var previewEnd = (opt.previewEnd !== undefined && opt.previewEnd !== null && String(opt.previewEnd).trim() !== '')
+    ? trimNum(opt.previewEnd)
+    : (s.audioPreviewEnd != null ? trimNum(s.audioPreviewEnd) : 5000);
+
+  var diffs = s.difficulties || [];
+  var classes = [];
+  if (opt.affClasses && opt.affClasses.length) {
+    classes = uniqNum(opt.affClasses);
+  } else {
+    for (var i = 0; i < diffs.length; i++) {
+      if (typeof diffs[i].ratingClass === 'number') classes.push(diffs[i].ratingClass);
+    }
+    classes = uniqNum(classes);
+  }
+  if (!classes.length) classes = [2];
+
+  var ratingByClass = {};
+  var designerByClass = {};
+  for (var j = 0; j < diffs.length; j++) {
+    if (typeof diffs[j].ratingClass !== 'number') continue;
+    ratingByClass[diffs[j].ratingClass] = diffs[j].rating;
+    var dj = String(diffs[j].chartDesigner == null ? '' : diffs[j].chartDesigner).trim();
+    if (dj) designerByClass[diffs[j].ratingClass] = dj;
+  }
+
+  var charts = [];
+  for (var k = 0; k < classes.length; k++) {
+    var cls = classes[k];
+    var d = diffByClass(cls);
+    var ch = {
+      chartPath: cls + '.aff',
+      audioPath: audioPath,
+      jacketPath: jacketPath,
+      baseBpm: baseBpm,
+      bpmText: bpmText,
+      syncBaseBpm: true,
+      title: title,
+      composer: composer
+    };
+    if (designerByClass[cls]) ch.charter = designerByClass[cls];
+    ch.difficulty = formatDifficultyLabel(cls, ratingByClass[cls]);
+    ch.difficultyColor = d.color;
+    ch.lastWorkingTiming = 0;
+    ch.previewEnd = previewEnd;
+    charts.push(ch);
+  }
+  if (!charts.length) charts.push({
+    chartPath: '2.aff', audioPath: audioPath, jacketPath: jacketPath, baseBpm: baseBpm, bpmText: bpmText,
+    syncBaseBpm: true, title: title, composer: composer,
+    difficulty: formatDifficultyLabel(2, -1), difficultyColor: diffByClass(2).color,
+    lastWorkingTiming: 0, previewEnd: previewEnd
+  });
+
+  var last = (opt.lastOpenedChartPath || '').trim() || charts[charts.length - 1].chartPath;
+  return { lastOpenedChartPath: last, charts: charts };
+}
+
+/* ---------- project.arcproj → songlist.json ---------- */
+function arcprojToSonglist(p, opt) {
+  opt = opt || {};
+  var charts = ((p && p.charts) || []).filter(function (c) { return c && typeof c === 'object'; });
+  if (!charts.length) throw new Error('project.arcproj 中没有 charts 条目');
+
+  var info = [];
+  for (var i = 0; i < charts.length; i++) {
+    var c = charts[i];
+    var lab = parseDifficultyLabel(c.difficulty);
+    /* 档位以 chartPath 的数字为准（3.aff → ratingClass 3），没有文件名才退回难度文本 */
+    var mm = /^\s*(\d+)/.exec(String(c.chartPath == null ? '' : c.chartPath));
+    var cls = mm ? Number(mm[1]) : lab.cls;
+    info.push({
+      chart: c,
+      cls: cls === null ? i : cls,
+      name: lab.name,
+      rating: lab.rating,
+      designer: pickDesigner(c)          /* alias 优先，无 alias 用 charter */
+    });
+  }
+
+  var byCls = {}, order = [];
+  for (var n = 0; n < info.length; n++) {
+    if (byCls[info[n].cls] === undefined) { byCls[info[n].cls] = info[n]; order.push(info[n].cls); }
+  }
+
+  var primary = null;
+  var pcIn = String(opt.primaryClass == null ? '' : opt.primaryClass).trim();
+  if (pcIn !== '' && byCls[Number(pcIn)]) primary = byCls[Number(pcIn)];
+  if (!primary) {
+    var prefer = [2, 3, 4, 1, 0];
+    for (var q = 0; q < prefer.length; q++) { if (byCls[prefer[q]]) { primary = byCls[prefer[q]]; break; } }
+  }
+  if (!primary) primary = info[0];
+  var pc = primary.chart;
+
+  var id = (opt.id || '').trim() || baseOf(pc.audioPath) || 'new_song';
+  var titleEn = (opt.title || '').trim() || String(pc.title == null ? '' : pc.title).trim();
+  if (!titleEn || /^untitled$/i.test(titleEn)) titleEn = id;
+  var artist = (opt.artist || '').trim();
+  if (!artist) {
+    var comp = String(pc.composer == null ? '' : pc.composer).trim();
+    artist = (/^n\/?a$/i.test(comp) || comp === '') ? '' : comp;
+  }
+
+  var bpmText = String(pc.bpmText != null && pc.bpmText !== '' ? pc.bpmText : (pc.baseBpm != null ? pc.baseBpm : '120'));
+  var bpmBase = Number(bpmText);
+  if (!isFinite(bpmBase)) bpmBase = Number(pc.baseBpm) || 120;
+  bpmBase = trimNum(bpmBase);
+
+  var jacketPath = (opt.jacketPath || '').trim() || String(pc.jacketPath || 'base.jpg');
+  var bg = (opt.bg || '').trim() || baseOf(jacketPath);
+
+  var maxCls = 0;
+  for (var t = 0; t < info.length; t++) if (info[t].cls > maxCls) maxCls = info[t].cls;
+  var countIn = String(opt.classCount == null ? '' : opt.classCount).trim();
+  var count = countIn !== '' ? Number(countIn) : (maxCls + 1);
+  if (!isFinite(count) || count < 1) count = maxCls + 1;
+  count = Math.min(5, Math.max(1, Math.round(count)));
+  if (maxCls + 1 > count) count = maxCls + 1;
+
+  var aliasMap = opt.aliasMap || {};
+  var diffs = [];
+  for (var d2 = 0; d2 < count; d2++) {
+    var hit = byCls[d2];
+    var rating = -1;
+    if (hit && typeof hit.rating === 'number' && hit.rating > 0) rating = hit.rating;
+    var entry = { ratingClass: d2 };
+    if (hasAlias(aliasMap, d2)) entry.ratingClassAlias = trimNum(aliasMap[d2]);
+    entry.chartDesigner = (hit && hit.designer) ? hit.designer : '';
+    entry.jacketDesigner = '';
+    entry.rating = rating;
+    diffs.push(entry);
+  }
+
+  var previewEnd = (opt.previewEnd !== undefined && opt.previewEnd !== null && String(opt.previewEnd).trim() !== '')
+    ? trimNum(opt.previewEnd)
+    : (pc.previewEnd != null ? trimNum(pc.previewEnd) : 5000);
+
+  var dateIn = String(opt.date == null ? '' : opt.date).trim();
+  var date = dateIn !== '' ? trimNum(dateIn) : Math.floor(Date.now() / 1000);
+  var sideIn = String(opt.side == null ? '' : opt.side).trim();
+
+  var song = {
+    idx: (opt.idx !== undefined && opt.idx !== null && String(opt.idx).trim() !== '') ? trimNum(opt.idx) : 0,
+    id: id,
+    title_localized: { en: titleEn },
+    artist: artist,
+    bpm: bpmText,
+    bpm_base: bpmBase,
+    set: (opt.set || '').trim() || 'base',
+    purchase: '',
+    audioPreview: 0,
+    audioPreviewEnd: previewEnd,
+    side: sideIn !== '' ? trimNum(sideIn) : 1,
+    bg: bg,
+    date: date,
+    version: (opt.version || '').trim() || '7.0',
+    difficulties: diffs
+  };
+  return { songs: [song], shape: opt.shape === 'array' ? 'array' : 'object' };
+}
+
+function aliasText(diffs) {
+  var out = [];
+  for (var i = 0; i < (diffs || []).length; i++) {
+    var d = diffs[i];
+    if (d && d.ratingClassAlias !== undefined && d.ratingClassAlias !== null) out.push(d.ratingClass + '→' + d.ratingClassAlias);
+  }
+  return out.join(', ');
+}
+function pickDesigner(chart) {
+  var c = chart || {};
+  var a = String(c.alias == null ? '' : c.alias).trim();
+  if (a) return a;
+  return String(c.charter == null ? '' : c.charter).trim();
+}
+/* ---------- 一致性检查 ---------- */
+function buildReport(sl, p) {
+  var songs = (sl && sl.songs) || [];
+  var charts = ((p && p.charts) || []).filter(function (c) { return c && typeof c === 'object'; });
+  var s = songs[0] || null;
+  var tl = (s && s.title_localized) || {};
+  var slTitle = tl.en || tl.ja || tl.zh || (s ? s.id : '');
+  var rows = [];
+  function isPlaceholder(v) {
+    var t = String(v == null ? '' : v).trim();
+    return t === '' || /^(untitled|n\/?a|-{1,2}|—)$/i.test(t);
+  }
+  function add(field, a, b, note, forced) {
+    var sa = (a === undefined || a === null) ? '' : String(a).trim();
+    var sb = (b === undefined || b === null) ? '' : String(b).trim();
+    var st = (!sa && !sb) ? 'empty' : (sa === sb ? 'eq' : 'diff');
+    if (st === 'diff' && isPlaceholder(sb)) st = 'info';
+    if (forced) st = forced;
+    rows.push({ field: field, a: sa, b: sb, status: st, note: note || '' });
+  }
+  var pc = charts[0] || {};
+  var info = [];
+  for (var i = 0; i < charts.length; i++) {
+    var lab = parseDifficultyLabel(charts[i].difficulty);
+    var mm2 = /^\s*(\d+)/.exec(String(charts[i].chartPath == null ? '' : charts[i].chartPath));
+    var cls = mm2 ? Number(mm2[1]) : lab.cls;
+    info.push({
+      cls: cls === null ? -1 : cls, rating: lab.rating, path: charts[i].chartPath, label: charts[i].difficulty,
+      designer: pickDesigner(charts[i])
+    });
+  }
+  var slByClass = {};
+  var diffs = (s && s.difficulties) || [];
+  for (var j = 0; j < diffs.length; j++) if (typeof diffs[j].ratingClass === 'number') slByClass[diffs[j].ratingClass] = diffs[j];
+
+  add('歌曲数 / 谱面数', songs.length, charts.length, 'songs.length ⇄ charts.length', 'info');
+  add('曲名', slTitle, pc.title, 'title_localized.en ⇄ title');
+  add('曲师', s ? s.artist : '', pc.composer, 'artist ⇄ composer');
+  var slBpm = s ? (s.bpm != null ? s.bpm : '') : '';
+  var slBpmBase = s ? (s.bpm_base != null ? s.bpm_base : '') : '';
+  add('BPM 文本', slBpm, pc.bpmText, 'bpm ⇄ bpmText');
+  add('BPM 数值', slBpmBase, pc.baseBpm, 'bpm_base ⇄ baseBpm（float32）');
+  add('预览终点', s ? s.audioPreviewEnd : '', pc.previewEnd, 'audioPreviewEnd ⇄ previewEnd');
+  add('音频文件', s ? 'base.ogg' : '', pc.audioPath, '约定 ⇄ audioPath', 'info');
+  add('曲绘文件', s ? 'base.jpg / base_256.jpg' : '', pc.jacketPath, 'bg ⇄ jacketPath', 'info');
+  add('档位数量', diffs.length, charts.length, 'difficulties.length ⇄ charts.length');
+  var aliasSl = aliasText(diffs);
+  add('档位别名', aliasSl, '—', 'ratingClassAlias：仅 songlist', aliasSl ? 'info' : 'empty');
+  add('首档难度', diffs.length ? ('class ' + diffs[0].ratingClass) : '', pc.difficulty, 'ratingClass ⇄ difficulty');
+
+  var gradeRows = [];
+  var allCls = uniqNum(Object.keys(slByClass).map(Number).concat(info.map(function (x) { return x.cls; })));
+  for (var g = 0; g < allCls.length; g++) {
+    var cls = allCls[g];
+    var sd = slByClass[cls];
+    var hit = null;
+    for (var h = 0; h < info.length; h++) if (info[h].cls === cls) { hit = info[h]; break; }
+    var slTxt = sd ? ('rating ' + sd.rating + (sd.ratingClassAlias !== undefined && sd.ratingClassAlias !== null ? ' · alias ' + sd.ratingClassAlias : '')) : '（无此档）';
+    var pjTxt = hit ? (hit.label + ' → ' + hit.path) : '（无此谱面）';
+    var st2;
+    if (!sd && !hit) st2 = 'empty';
+    else if (!sd || !hit) st2 = 'diff';
+    else {
+      var sr = (typeof sd.rating === 'number' && sd.rating > 0) ? sd.rating : -1;
+      var pr = (typeof hit.rating === 'number' && hit.rating > 0) ? hit.rating : -1;
+      st2 = (sr === pr) ? 'eq' : 'diff';
+    }
+    var slDesigner = sd ? String(sd.chartDesigner == null ? '' : sd.chartDesigner).trim() : '';
+    var pjDesigner = hit ? hit.designer : '';
+    var dSt = (!slDesigner && !pjDesigner) ? 'empty' : (slDesigner === pjDesigner ? 'eq' : 'diff');
+    gradeRows.push({
+      cls: cls,
+      name: diffByClass(cls).name + (sd && sd.ratingClassAlias !== undefined && sd.ratingClassAlias !== null ? ' · a' + sd.ratingClassAlias : ''),
+      a: slTxt, b: pjTxt, status: st2,
+      designerA: slDesigner, designerB: pjDesigner, designerStatus: dSt
+    });
+  }
+  return { rows: rows, grades: gradeRows };
+}
+/* ===== CORE:END ===== */
+
+/* ============================================================
+   UI
+   ============================================================ */
+var $ = function (id) { return document.getElementById(id); };
+var slText = $('slText'), pjText = $('pjText'), statusEl = $('status'), reportEl = $('report');
+
+function setStatus(msg, kind) {
+  statusEl.textContent = msg || '';
+  statusEl.className = kind || '';
+}
+function readOpts() {
+  var v = function (id) { return ($(id) && $(id).value || '').trim(); };
+  var opt = {
+    id: v('optId'),
+    title: v('optTitle'),
+    composer: v('optArtist'),
+    artist: v('optArtist'),
+    bg: v('optBg'),
+    set: v('optSet'),
+    side: v('optSide'),
+    version: v('optVersion'),
+    date: v('optDate'),
+    audioPath: v('optAudio'),
+    jacketPath: v('optJacket'),
+    previewEnd: v('optPreview'),
+    baseBpm: v('optBaseBpm'),
+    primaryClass: v('optPrimary'),
+    classCount: v('optCount')
+  };
+  var aff = v('optAff');
+  if (aff) {
+    var parts = aff.split(/[,\s;，、]+/);
+    var arr = [];
+    for (var i = 0; i < parts.length; i++) {
+      var n = parseInt(parts[i], 10);
+      if (isFinite(n)) arr.push(n);
+    }
+    opt.affClasses = arr;
+  }
+  var alias = v('optAlias');
+  var aliasMap = {};
+  if (alias) {
+    var pairs = alias.split(/[,\s;，、]+/);
+    for (var j = 0; j < pairs.length; j++) {
+      var kv = pairs[j].split(/[:=]/);
+      if (kv.length < 2) continue;
+      var ac = parseInt(kv[0], 10), aa = parseInt(kv[1], 10);
+      if (isFinite(ac) && isFinite(aa)) aliasMap[ac] = aa;
+    }
+  }
+  opt.aliasMap = aliasMap;
+  return opt;
+}
+function toCrlf(text) {
+  return String(text).replace(/\r\n?/g, '\n').replace(/\n/g, '\r\n');
+}
+function download(name, text) {
+  var blob = new Blob([toCrlf(text)], { type: 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function copyText(text) {
+  var payload = toCrlf(text);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(payload).then(function () { setStatus('已复制', 'ok'); },
+      function () { setStatus('复制失败', 'err'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = payload; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); setStatus('已复制', 'ok'); }
+    catch (e) { setStatus('复制失败', 'err'); }
+    ta.remove();
+  }
+}
+function hintSl() {
+  try {
+    var w = parseSongList(slText.value);
+    $('slHint').textContent = slText.value.trim() ? (w.songs.length + ' 首 · ' + (w.shape === 'array' ? 'array' : '{"songs":[]}')) : '';
+  } catch (e) { $('slHint').textContent = slText.value.trim() ? 'JSON 无效' : ''; }
+}
+function hintPj() {
+  try {
+    var pj = parseArcProj(pjText.value);
+    var n = (pj.charts || []).length;
+    $('pjHint').textContent = pjText.value.trim() ? (n + ' 谱面' + (pj.lastOpenedChartPath ? ' · ' + pj.lastOpenedChartPath : '')) : '';
+  } catch (e) { $('pjHint').textContent = pjText.value.trim() ? 'YAML 无效' : ''; }
+}
+
+$('btnToPj').addEventListener('click', function () {
+  try {
+    var sl = parseSongList(slText.value);
+    var pj = songlistToArcproj(sl, readOpts());
+    pjText.value = serializeArcProj(pj);
+    hintPj();
+    setStatus('project.arcproj ← ' + pj.charts.length + ' charts: ' + pj.charts.map(function (c) { return c.chartPath; }).join(', '), 'ok');
+    renderReport(sl, pj);
+  } catch (e) { setStatus('错误：' + e.message, 'err'); }
+});
+
+$('btnToSl').addEventListener('click', function () {
+  try {
+    var opt = readOpts();
+    var pj = parseArcProj(pjText.value);
+    var slOld = null;
+    try { slOld = parseSongList(slText.value); } catch (e2) { slOld = null; }
+    if (slOld && slOld.shape) opt.shape = slOld.shape;
+    if (slOld && slOld.songs[0]) {
+      /* 已有一份 songlist 时，继承它里面 arcproj 没有的信息（曲师、bg、曲包、侧、版本、上架时间） */
+      var old = slOld.songs[0];
+      if (!opt.id && old.id) opt.id = old.id;
+      if (!opt.artist && old.artist) opt.artist = old.artist;
+      if (!opt.bg && old.bg) opt.bg = old.bg;
+      if (!opt.set && old.set) opt.set = old.set;
+      if (!opt.side && old.side !== undefined && old.side !== null) opt.side = String(old.side);
+      if (!opt.version && old.version) opt.version = old.version;
+      if (!opt.date && old.date !== undefined && old.date !== null) opt.date = String(old.date);
+      if (opt.idx === undefined && old.idx !== undefined && old.idx !== null) opt.idx = old.idx;
+      /* ratingClassAlias 只存在于 songlist：输入框优先，其次沿用旧 songlist 的别名 */
+      var merged = {};
+      var oldDiffs = old.difficulties || [];
+      for (var ad = 0; ad < oldDiffs.length; ad++) {
+        var dd = oldDiffs[ad];
+        if (dd && dd.ratingClassAlias !== undefined && dd.ratingClassAlias !== null) merged[dd.ratingClass] = dd.ratingClassAlias;
+      }
+      for (var mk in opt.aliasMap) if (Object.prototype.hasOwnProperty.call(opt.aliasMap, mk)) merged[mk] = opt.aliasMap[mk];
+      opt.aliasMap = merged;
+      /* previewEnd：arcproj 里若还是编辑器默认的 5000，则沿用手上 songlist 的试听长度 */
+      if (!opt.previewEnd && old.audioPreviewEnd !== undefined && old.audioPreviewEnd !== null) {
+        var pe = ((pj.charts || [])[0] || {}).previewEnd;
+        if (pe === undefined || pe === null || Number(pe) === 5000) opt.previewEnd = String(old.audioPreviewEnd);
+      }
+    }
+    var res = arcprojToSonglist(pj, opt);
+    slText.value = serializeSongList(res.songs, res.shape);
+    hintSl();
+    var msg = 'songlist.json ← ' + res.songs[0].difficulties.length + ' 档';
+    if (opt.classCount && res.songs[0].difficulties.length !== Number(opt.classCount)) {
+      msg += '（最高档 ' + diffByClass(res.songs[0].difficulties.length - 1).name + '，已扩到 ' + res.songs[0].difficulties.length + '）';
+    }
+    setStatus(msg, 'ok');
+    if (slOld) renderReport(parseSongList(slText.value), pj);
+  } catch (e) { setStatus('错误：' + e.message, 'err'); }
+});
+
+function statusLabel(st) {
+  return st === 'eq' ? '一致' : (st === 'diff' ? '不同' : (st === 'info' ? '推断' : '空'));
+}
+function renderReport(sl, pj) {
+  var rep = buildReport(sl, pj);
+  var h = '';
+  h += '<div class="legend"><span class="tag eq">一致</span><span class="tag diff">不同</span><span class="tag info">推断</span><span class="tag empty">空</span></div>';
+  h += '<div class="scroll"><table><thead><tr><th style="width:150px">信息</th><th>songlist.json</th><th>project.arcproj</th><th style="width:90px">状态</th><th style="width:26%">映射</th></tr></thead><tbody>';
+  for (var i = 0; i < rep.rows.length; i++) {
+    var r = rep.rows[i];
+    h += '<tr><td>' + esc(r.field) + '</td><td class="mono">' + esc(r.a || '—') + '</td><td class="mono">' + esc(r.b || '—') + '</td>'
+      + '<td><span class="tag ' + r.status + '">' + statusLabel(r.status) + '</span></td><td class="muted mono">' + esc(r.note) + '</td></tr>';
+  }
+  h += '</tbody></table></div>';
+
+  h += '<h3>逐档</h3><div class="scroll"><table><thead><tr><th style="width:90px">档位</th><th style="width:60px">编号</th><th>songlist.json</th><th>project.arcproj</th><th style="width:24%">谱师（alias / charter）</th><th style="width:80px">状态</th></tr></thead><tbody>';
+  for (var g = 0; g < rep.grades.length; g++) {
+    var x = rep.grades[g];
+    h += '<tr><td>' + esc(x.name) + '</td><td class="mono">' + x.cls + '</td><td class="mono">' + esc(x.a) + '</td><td class="mono">' + esc(x.b) + '</td>'
+      + '<td class="mono">' + esc(x.designerA || '—') + ' ⇄ ' + esc(x.designerB || '—')
+      + (x.designerStatus === 'diff' ? ' <span class="tag diff">≠</span>' : '') + '</td>'
+      + '<td><span class="tag ' + x.status + '">' + statusLabel(x.status) + '</span></td></tr>';
+  }
+  h += '</tbody></table></div>';
+  reportEl.innerHTML = h;
+  var rc = $('reportCard'); if (rc) rc.style.display = '';
+  return rep;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function runCheck() {
+  try {
+    var sl = parseSongList(slText.value);
+    var pj = parseArcProj(pjText.value);
+    var rep = renderReport(sl, pj);
+    var diffN = 0, i;
+    for (i = 0; i < rep.rows.length; i++) if (rep.rows[i].status === 'diff') diffN++;
+    for (i = 0; i < rep.grades.length; i++) if (rep.grades[i].status === 'diff') diffN++;
+    setStatus(diffN ? (diffN + ' 处不同') : '无差异', diffN ? '' : 'ok');
+  } catch (e) { setStatus('错误：' + e.message, 'err'); }
+}
+$('btnCheck').addEventListener('click', runCheck);
+$('btnCheckTop').addEventListener('click', runCheck);
+
+$('btnSlCopy').addEventListener('click', function () { copyText(slText.value); });
+$('btnPjCopy').addEventListener('click', function () { copyText(pjText.value); });
+$('btnSlDl').addEventListener('click', function () { download('songlist.json', slText.value); });
+$('btnPjDl').addEventListener('click', function () {
+  var name = 'project.arcproj';
+  try { var pj = parseArcProj(pjText.value); if (pj && !(pj.charts || []).length) name = 'project.arcproj'; } catch (e) { }
+  download(name, pjText.value);
+});
+$('btnSlClear').addEventListener('click', function () { slText.value = ''; hintSl(); });
+$('btnPjClear').addEventListener('click', function () { pjText.value = ''; hintPj(); });
+
+/* ---------- 参数自动映射：文件载入/拖入后按内容填表 ---------- */
+function setVal(id, v) {
+  var el = $(id);
+  if (!el || v === undefined || v === null) return;
+  el.value = String(v);
+}
+function autoMapSongList() {
+  var sl;
+  try { sl = parseSongList(slText.value); } catch (e) { return false; }
+  var s = sl.songs && sl.songs[0];
+  if (!s) return false;
+  var tl = s.title_localized || {};
+  setVal('optId', s.id);
+  var title = tl.en || tl.ja || tl.zh;
+  if (title) setVal('optTitle', title);
+  if (s.artist) setVal('optArtist', s.artist);
+  if (s.bg) setVal('optBg', s.bg);
+  if (s.set) setVal('optSet', s.set);
+  if (s.side !== undefined && s.side !== null) setVal('optSide', s.side);
+  if (s.version) setVal('optVersion', s.version);
+  if (s.date !== undefined && s.date !== null) setVal('optDate', s.date);
+  if (s.audioPreviewEnd !== undefined && s.audioPreviewEnd !== null) setVal('optPreview', s.audioPreviewEnd);
+  var diffs = s.difficulties || [], classes = [], aliases = [];
+  for (var i = 0; i < diffs.length; i++) {
+    if (typeof diffs[i].ratingClass === 'number') classes.push(diffs[i].ratingClass);
+    if (diffs[i].ratingClassAlias !== undefined && diffs[i].ratingClassAlias !== null) {
+      aliases.push(diffs[i].ratingClass + ':' + diffs[i].ratingClassAlias);
+    }
+  }
+  if (classes.length) setVal('optAff', uniqNum(classes).join(','));
+  setVal('optAlias', aliases.join(','));
+  if ($('optAudio') && !$('optAudio').value) setVal('optAudio', 'base.ogg');
+  if ($('optJacket') && !$('optJacket').value) setVal('optJacket', 'base.jpg');
+  return true;
+}
+function autoMapArcProj() {
+  var pj;
+  try { pj = parseArcProj(pjText.value); } catch (e) { return false; }
+  var charts = pj.charts || [];
+  if (!charts.length) return false;
+  var c0 = charts[0];
+  if (c0.audioPath) setVal('optAudio', c0.audioPath);
+  if (c0.jacketPath) setVal('optJacket', c0.jacketPath);
+  var t = String(c0.title == null ? '' : c0.title).trim();
+  if (t && !/^untitled$/i.test(t)) setVal('optTitle', t);
+  var comp = String(c0.composer == null ? '' : c0.composer).trim();
+  if (comp && !/^n\/?a$/i.test(comp)) setVal('optArtist', comp);
+  if (c0.baseBpm !== undefined && c0.baseBpm !== null) setVal('optBaseBpm', trimNum(c0.baseBpm));
+  if (c0.previewEnd !== undefined && c0.previewEnd !== null) setVal('optPreview', trimNum(c0.previewEnd));
+  var classes = [];
+  for (var i = 0; i < charts.length; i++) {
+    var m = /^\s*(\d+)/.exec(String(charts[i].chartPath == null ? '' : charts[i].chartPath));
+    if (m) classes.push(Number(m[1]));
+  }
+  if (classes.length) setVal('optAff', uniqNum(classes).join(','));
+  return true;
+}
+function afterLoadSl() { hintSl(); if (autoMapSongList()) setStatus('songlist.json', 'ok'); }
+function afterLoadPj() { hintPj(); if (autoMapArcProj()) setStatus('project.arcproj', 'ok'); }
+
+function wireFile(inputId, target, after) {
+  $(inputId).addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { target.value = String(fr.result).replace(/\r\n?/g, '\n'); after(); };
+    fr.readAsText(f, 'utf-8');
+    ev.target.value = '';
+  });
+}
+wireFile('fileSl', slText, afterLoadSl);
+wireFile('filePj', pjText, afterLoadPj);
+
+function wireDrop(target, after) {
+  target.addEventListener('dragover', function (e) { e.preventDefault(); target.classList.add('drop'); });
+  target.addEventListener('dragleave', function () { target.classList.remove('drop'); });
+  target.addEventListener('drop', function (e) {
+    e.preventDefault(); target.classList.remove('drop');
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { target.value = String(fr.result).replace(/\r\n?/g, '\n'); after(); };
+    fr.readAsText(f, 'utf-8');
+  });
+}
+wireDrop(slText, afterLoadSl);
+wireDrop(pjText, afterLoadPj);
+
+slText.addEventListener('input', hintSl);
+pjText.addEventListener('input', hintPj);
+</script>
+</body>
+</html>
