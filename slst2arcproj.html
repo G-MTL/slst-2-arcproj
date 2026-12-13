@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arcaea songlist.json ⇄ project.arcproj 转换器</title>
+<title>slst2arcproj · Arcaea songlist.json ⇄ project.arcproj</title>
 <style>
   :root{
     --bg:#0e1116; --bg2:#151a22; --bg3:#1b2230; --line:#2a3342;
@@ -18,6 +18,11 @@
     padding:22px 22px 60px;
   }
   header{max-width:1520px;margin:0 auto 18px}
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .langs{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:2px}
+  .langs button{background:transparent;border:0;border-radius:0;padding:6px 12px;font-size:12.5px;color:var(--dim)}
+  .langs button:hover{background:#1b2430}
+  .langs button.on{background:#1f4f8f;color:#eaf3ff}
   h1{font-size:21px;margin:0 0 4px;letter-spacing:.2px}
   h2{font-size:14px;margin:0 0 10px;color:var(--accent);font-weight:600;letter-spacing:.3px}
   h3{font-size:13px;margin:16px 0 8px;color:var(--dim);font-weight:600}
@@ -84,8 +89,16 @@
 </head>
 <body>
 <header>
-  <h1>Arcaea <code>songlist.json</code> ⇄ <code>project.arcproj</code></h1>
-  <p class="sub">双向转换 · 字段对照 · 一致性检查</p>
+  <div class="head">
+    <div>
+      <h1>Arcaea <code>songlist.json</code> ⇄ <code>project.arcproj</code></h1>
+      <p class="sub" data-i18n="sub">双向转换 · 字段对照 · 一致性检查</p>
+    </div>
+    <div class="langs">
+      <button type="button" data-lang="zh" class="on">中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -93,7 +106,7 @@
     <div class="row" style="margin-top:0">
       <label class="file">songlist.json<input type="file" id="fileSl" accept=".json,application/json"></label>
       <label class="file">project.arcproj<input type="file" id="filePj"></label>
-      <button id="btnCheckTop" class="ghost">一致性检查</button>
+      <button id="btnCheckTop" class="ghost" data-i18n="check">一致性检查</button>
     </div>
   </section>
 
@@ -102,9 +115,9 @@
       <h2>songlist.json <span class="muted">songs[]</span></h2>
       <textarea id="slText" spellcheck="false" wrap="off"></textarea>
       <div class="row">
-        <button id="btnSlCopy" class="ghost small">复制</button>
-        <button id="btnSlDl" class="ghost small">下载</button>
-        <button id="btnSlClear" class="ghost small">清空</button>
+        <button id="btnSlCopy" class="ghost small" data-i18n="copy">复制</button>
+        <button id="btnSlDl" class="ghost small" data-i18n="download">下载</button>
+        <button id="btnSlClear" class="ghost small" data-i18n="clear">清空</button>
         <span class="hint" id="slHint"></span>
       </div>
     </section>
@@ -113,20 +126,20 @@
       <h2>project.arcproj <span class="muted">charts[]</span></h2>
       <textarea id="pjText" spellcheck="false" wrap="off"></textarea>
       <div class="row">
-        <button id="btnPjCopy" class="ghost small">复制</button>
-        <button id="btnPjDl" class="ghost small">下载</button>
-        <button id="btnPjClear" class="ghost small">清空</button>
+        <button id="btnPjCopy" class="ghost small" data-i18n="copy">复制</button>
+        <button id="btnPjDl" class="ghost small" data-i18n="download">下载</button>
+        <button id="btnPjClear" class="ghost small" data-i18n="clear">清空</button>
         <span class="hint" id="pjHint"></span>
       </div>
     </section>
   </div>
 
   <section class="card">
-    <h2>参数</h2>
+    <h2 data-i18n="params">参数</h2>
     <div class="fields">
-      <label class="field"><span>歌曲 id</span><input type="text" id="optId" placeholder="LEMONADE"></label>
-      <label class="field"><span>曲名 en</span><input type="text" id="optTitle" placeholder="LEMONADE"></label>
-      <label class="field"><span>曲师</span><input type="text" id="optArtist" placeholder="aespa"></label>
+      <label class="field"><span data-i18n="p.id">歌曲 id</span><input type="text" id="optId" placeholder="LEMONADE"></label>
+      <label class="field"><span data-i18n="p.title">曲名 en</span><input type="text" id="optTitle" placeholder="LEMONADE"></label>
+      <label class="field"><span data-i18n="p.artist">曲师</span><input type="text" id="optArtist" placeholder="aespa"></label>
       <label class="field"><span>bg</span><input type="text" id="optBg" placeholder="base_conflict"></label>
       <label class="field"><span>set</span><input type="text" id="optSet" placeholder="base"></label>
       <label class="field"><span>side</span><input type="text" id="optSide" placeholder="1"></label>
@@ -136,58 +149,40 @@
       <label class="field"><span>jacketPath</span><input type="text" id="optJacket" placeholder="base.jpg"></label>
       <label class="field"><span>previewEnd</span><input type="text" id="optPreview" placeholder="30000"></label>
       <label class="field"><span>baseBpm</span><input type="text" id="optBaseBpm" placeholder="128.009995"></label>
-      <label class="field"><span>谱面编号</span><input type="text" id="optAff" placeholder="2,4"></label>
-      <label class="field"><span>档位数</span><input type="text" id="optCount" placeholder="3/4/5"></label>
-      <label class="field"><span>档位别名</span><input type="text" id="optAlias" placeholder="3:1"></label>
-      <label class="field"><span>主档位</span><input type="text" id="optPrimary" placeholder="2"></label>
+      <label class="field"><span data-i18n="p.aff">谱面编号</span><input type="text" id="optAff" placeholder="2,4"></label>
+      <label class="field"><span data-i18n="p.count">档位数</span><input type="text" id="optCount" placeholder="3/4/5"></label>
+      <label class="field"><span data-i18n="p.alias">档位别名</span><input type="text" id="optAlias" placeholder="3:1"></label>
+      <label class="field"><span data-i18n="p.primary">主档位</span><input type="text" id="optPrimary" placeholder="2"></label>
     </div>
     <div class="row">
       <button id="btnToPj" class="primary">songlist.json → project.arcproj</button>
       <button id="btnToSl" class="go">project.arcproj → songlist.json</button>
-      <button id="btnCheck">一致性检查</button>
+      <button id="btnCheck" data-i18n="check">一致性检查</button>
       <span id="status"></span>
     </div>
   </section>
 
   <section class="card" id="reportCard" style="display:none">
-    <h2>检查结果</h2>
+    <h2 data-i18n="report">检查结果</h2>
     <div id="report"></div>
   </section>
 
   <section class="card">
-    <h2>字段对照</h2>
+    <h2 data-i18n="mapping">字段对照</h2>
     <div class="scroll">
       <table>
         <thead>
-          <tr><th style="width:110px">信息</th><th>songlist.json</th><th>project.arcproj</th><th style="width:30%">映射</th></tr>
+          <tr><th style="width:120px" data-i18n="th.field">信息</th><th>songlist.json</th><th>project.arcproj</th><th style="width:30%" data-i18n="th.mapping">映射</th></tr>
         </thead>
-        <tbody>
-          <tr><td>曲名</td><td class="mono">songs[].title_localized.en</td><td class="mono">charts[].title</td><td class="mono">en ⇄ title</td></tr>
-          <tr><td>曲师</td><td class="mono">songs[].artist</td><td class="mono">charts[].composer</td><td class="mono">artist ⇄ composer</td></tr>
-          <tr><td>谱师</td><td class="mono">difficulties[].chartDesigner</td><td class="mono">charts[].alias / charter</td><td class="mono">alias 优先，无则 charter；档位按 chartPath 定</td></tr>
-          <tr><td>BPM</td><td class="mono">bpm / bpm_base</td><td class="mono">bpmText / baseBpm</td><td class="mono">128.012 ⇄ 128.009995（float32）</td></tr>
-          <tr><td>音频</td><td class="mono">base.ogg</td><td class="mono">charts[].audioPath</td><td class="mono">约定 ⇄ 显式</td></tr>
-          <tr><td>曲绘</td><td class="mono">bg → base.jpg / base_256.jpg</td><td class="mono">charts[].jacketPath</td><td class="mono">bg ⇄ jacketPath</td></tr>
-          <tr><td>难度档位</td><td class="mono">difficulties[].ratingClass</td><td class="mono">charts[].difficulty</td><td class="mono">0 Past · 1 Present · 2 Future · 3 Beyond · 4 Eternal</td></tr>
-          <tr><td>谱面文件</td><td class="mono">ratingClass → N.aff</td><td class="mono">charts[].chartPath</td><td class="mono">2.aff=Future · 3.aff=Beyond · 4.aff=Eternal</td></tr>
-          <tr><td>档位别名</td><td class="mono">difficulties[].ratingClassAlias</td><td class="muted">—</td><td class="mono">仅 songlist：如 3 + alias 1</td></tr>
-          <tr><td>定数</td><td class="mono">difficulties[].rating</td><td class="mono">difficulty 里的数字</td><td class="mono">Future 9 ⇄ rating 9</td></tr>
-          <tr><td>预览终点</td><td class="mono">audioPreviewEnd</td><td class="mono">previewEnd</td><td class="mono">ms，同一含义</td></tr>
-          <tr><td>结构</td><td class="mono">songs[] → difficulties[]</td><td class="mono">charts[]</td><td class="mono">一首歌 · 每档一个对象</td></tr>
-        </tbody>
+        <tbody id="mapBody"></tbody>
       </table>
     </div>
 
-    <h3>单侧字段</h3>
+    <h3 data-i18n="oneSide">单侧字段</h3>
     <div class="scroll">
       <table>
-        <thead><tr><th style="width:50%">仅 songlist.json</th><th>仅 project.arcproj</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">idx / set / purchase / side / bg</td><td class="mono">lastOpenedChartPath / difficultyColor</td></tr>
-          <tr><td class="mono">date / version / audioPreview</td><td class="mono">syncBaseBpm</td></tr>
-          <tr><td class="mono">difficulties[].ratingClassAlias</td><td class="mono">lastWorkingTiming</td></tr>
-          <tr><td class="mono">jacketDesigner</td><td class="muted">—</td></tr>
-        </tbody>
+        <thead><tr><th style="width:50%" data-i18n="th.onlySl">仅 songlist.json</th><th data-i18n="th.onlyPj">仅 project.arcproj</th></tr></thead>
+        <tbody id="sideBody"></tbody>
       </table>
     </div>
   </section>
@@ -198,6 +193,95 @@
    数据与核心转换逻辑（纯函数，无 DOM 依赖）
    ============================================================ */
 /* ===== CORE:START ===== */
+/* ---------- i18n ---------- */
+var LANG = 'zh';
+var I18N = {
+  zh: {
+    'sub': '双向转换 · 字段对照 · 一致性检查',
+    'check': '一致性检查',
+    'params': '参数',
+    'report': '检查结果',
+    'mapping': '字段对照',
+    'oneSide': '单侧字段',
+    'copy': '复制', 'download': '下载', 'clear': '清空',
+    'p.id': '歌曲 id', 'p.title': '曲名 en', 'p.artist': '曲师', 'p.aff': '谱面编号',
+    'p.count': '档位数', 'p.alias': '档位别名', 'p.primary': '主档位',
+    'th.field': '信息', 'th.mapping': '映射', 'th.onlySl': '仅 songlist.json', 'th.onlyPj': '仅 project.arcproj',
+    'row.title': '曲名', 'row.artist': '曲师', 'row.charter': '谱师', 'row.bpm': 'BPM',
+    'row.audio': '音频', 'row.jacket': '曲绘', 'row.slot': '难度档位', 'row.file': '谱面文件',
+    'row.alias': '档位别名', 'row.rating': '定数', 'row.preview': '预览终点', 'row.struct': '结构',
+    'm.charter': 'alias 优先，无则 charter；档位按 chartPath 定',
+    'm.audio': '约定 ⇄ 显式', 'm.alias': '仅 songlist：如 3 + alias 1',
+    'm.preview': 'ms，同一含义', 'm.struct': '一首歌 · 每档一个对象',
+    'r.songsCharts': '歌曲数 / 谱面数', 'r.title': '曲名', 'r.artist': '曲师',
+    'r.bpmText': 'BPM 文本', 'r.bpmValue': 'BPM 数值', 'r.preview': '预览终点',
+    'r.audio': '音频文件', 'r.jacket': '曲绘文件', 'r.slotCount': '档位数量',
+    'r.alias': '档位别名', 'r.firstSlot': '首档难度',
+    'n.songsCharts': 'songs.length ⇄ charts.length', 'n.title': 'title_localized.en ⇄ title',
+    'n.artist': 'artist ⇄ composer', 'n.bpmText': 'bpm ⇄ bpmText',
+    'n.bpmValue': 'bpm_base ⇄ baseBpm（float32）', 'n.preview': 'audioPreviewEnd ⇄ previewEnd',
+    'n.audio': '约定 ⇄ audioPath', 'n.jacket': 'bg ⇄ jacketPath',
+    'n.slotCount': 'difficulties.length ⇄ charts.length',
+    'n.alias': 'ratingClassAlias：仅 songlist', 'n.firstSlot': 'ratingClass ⇄ difficulty',
+    'g.slot': '档位', 'g.class': '编号', 'g.chartist': '谱师（alias / charter）', 'g.status': '状态',
+    'g.none': '（无此档）', 'g.noChart': '（无此谱面）',
+    'st.eq': '一致', 'st.diff': '不同', 'st.info': '推断', 'st.empty': '空',
+    'st.copied': '已复制', 'st.copyFail': '复制失败', 'st.error': '错误：',
+    'st.diffN': '{0} 处不同', 'st.same': '无差异',
+    'st.toSl': 'songlist.json ← {0} 档', 'st.toPj': 'project.arcproj ← {0} charts: {1}',
+    'st.expand': '（最高档 {0}，已扩到 {1}）',
+    'hint.songs': '{0} 首 · {1}', 'hint.charts': '{0} 谱面 · {1}',
+    'hint.badJson': 'JSON 无效', 'hint.badYaml': 'YAML 无效',
+    'misc.rating': 'rating ', 'misc.alias': ' · alias ', 'misc.dash': '—',
+    'x.ratingPj': 'difficulty 里的数字'
+  },
+  en: {
+    'sub': 'Bidirectional conversion · field mapping · consistency check',
+    'check': 'Consistency check',
+    'params': 'Parameters',
+    'report': 'Report',
+    'mapping': 'Field mapping',
+    'oneSide': 'One-side fields',
+    'copy': 'Copy', 'download': 'Download', 'clear': 'Clear',
+    'p.id': 'Song id', 'p.title': 'Title (en)', 'p.artist': 'Artist', 'p.aff': 'Chart files',
+    'p.count': 'Slot count', 'p.alias': 'Slot alias', 'p.primary': 'Primary slot',
+    'th.field': 'Field', 'th.mapping': 'Mapping', 'th.onlySl': 'songlist.json only', 'th.onlyPj': 'project.arcproj only',
+    'row.title': 'Title', 'row.artist': 'Artist', 'row.charter': 'Chartist', 'row.bpm': 'BPM',
+    'row.audio': 'Audio', 'row.jacket': 'Jacket', 'row.slot': 'Difficulty slot', 'row.file': 'Chart file',
+    'row.alias': 'Slot alias', 'row.rating': 'Rating', 'row.preview': 'Preview end', 'row.struct': 'Structure',
+    'm.charter': 'alias first, else charter; slot from chartPath',
+    'm.audio': 'convention ⇄ explicit', 'm.alias': 'songlist only: e.g. 3 + alias 1',
+    'm.preview': 'ms, same meaning', 'm.struct': 'one song · one object per slot',
+    'r.songsCharts': 'Songs / charts', 'r.title': 'Title', 'r.artist': 'Artist',
+    'r.bpmText': 'BPM text', 'r.bpmValue': 'BPM value', 'r.preview': 'Preview end',
+    'r.audio': 'Audio file', 'r.jacket': 'Jacket file', 'r.slotCount': 'Slot count',
+    'r.alias': 'Slot alias', 'r.firstSlot': 'First slot',
+    'n.songsCharts': 'songs.length ⇄ charts.length', 'n.title': 'title_localized.en ⇄ title',
+    'n.artist': 'artist ⇄ composer', 'n.bpmText': 'bpm ⇄ bpmText',
+    'n.bpmValue': 'bpm_base ⇄ baseBpm (float32)', 'n.preview': 'audioPreviewEnd ⇄ previewEnd',
+    'n.audio': 'convention ⇄ audioPath', 'n.jacket': 'bg ⇄ jacketPath',
+    'n.slotCount': 'difficulties.length ⇄ charts.length',
+    'n.alias': 'ratingClassAlias: songlist only', 'n.firstSlot': 'ratingClass ⇄ difficulty',
+    'g.slot': 'Slot', 'g.class': 'Class', 'g.chartist': 'Chartist (alias / charter)', 'g.status': 'Status',
+    'g.none': '(no slot)', 'g.noChart': '(no chart)',
+    'st.eq': 'Same', 'st.diff': 'Diff', 'st.info': 'Inferred', 'st.empty': 'Empty',
+    'st.copied': 'Copied', 'st.copyFail': 'Copy failed', 'st.error': 'Error: ',
+    'st.diffN': '{0} differences', 'st.same': 'No differences',
+    'st.toSl': 'songlist.json ← {0} slots', 'st.toPj': 'project.arcproj ← {0} charts: {1}',
+    'st.expand': '(max slot {0}, extended to {1})',
+    'hint.songs': '{0} songs · {1}', 'hint.charts': '{0} charts · {1}',
+    'hint.badJson': 'Invalid JSON', 'hint.badYaml': 'Invalid YAML',
+    'misc.rating': 'rating ', 'misc.alias': ' · alias ', 'misc.dash': '—',
+    'x.ratingPj': 'number in difficulty'
+  }
+};
+function T(key) {
+  var d = I18N[LANG] || I18N.zh;
+  var s = (d[key] !== undefined) ? d[key] : (I18N.zh[key] !== undefined ? I18N.zh[key] : key);
+  for (var i = 1; i < arguments.length; i++) s = s.replace('{' + (i - 1) + '}', String(arguments[i]));
+  return s;
+}
+
 var DIFF_TABLE = [
   { cls: 0, name: 'Past',    color: '#4C6B9BFF' },
   { cls: 1, name: 'Present', color: '#8E4C9BFF' },
@@ -602,20 +686,20 @@ function buildReport(sl, p) {
   var diffs = (s && s.difficulties) || [];
   for (var j = 0; j < diffs.length; j++) if (typeof diffs[j].ratingClass === 'number') slByClass[diffs[j].ratingClass] = diffs[j];
 
-  add('歌曲数 / 谱面数', songs.length, charts.length, 'songs.length ⇄ charts.length', 'info');
-  add('曲名', slTitle, pc.title, 'title_localized.en ⇄ title');
-  add('曲师', s ? s.artist : '', pc.composer, 'artist ⇄ composer');
+  add(T('r.songsCharts'), songs.length, charts.length, T('n.songsCharts'), 'info');
+  add(T('r.title'), slTitle, pc.title, T('n.title'));
+  add(T('r.artist'), s ? s.artist : '', pc.composer, T('n.artist'));
   var slBpm = s ? (s.bpm != null ? s.bpm : '') : '';
   var slBpmBase = s ? (s.bpm_base != null ? s.bpm_base : '') : '';
-  add('BPM 文本', slBpm, pc.bpmText, 'bpm ⇄ bpmText');
-  add('BPM 数值', slBpmBase, pc.baseBpm, 'bpm_base ⇄ baseBpm（float32）');
-  add('预览终点', s ? s.audioPreviewEnd : '', pc.previewEnd, 'audioPreviewEnd ⇄ previewEnd');
-  add('音频文件', s ? 'base.ogg' : '', pc.audioPath, '约定 ⇄ audioPath', 'info');
-  add('曲绘文件', s ? 'base.jpg / base_256.jpg' : '', pc.jacketPath, 'bg ⇄ jacketPath', 'info');
-  add('档位数量', diffs.length, charts.length, 'difficulties.length ⇄ charts.length');
+  add(T('r.bpmText'), slBpm, pc.bpmText, T('n.bpmText'));
+  add(T('r.bpmValue'), slBpmBase, pc.baseBpm, T('n.bpmValue'));
+  add(T('r.preview'), s ? s.audioPreviewEnd : '', pc.previewEnd, T('n.preview'));
+  add(T('r.audio'), s ? 'base.ogg' : '', pc.audioPath, T('n.audio'), 'info');
+  add(T('r.jacket'), s ? 'base.jpg / base_256.jpg' : '', pc.jacketPath, T('n.jacket'), 'info');
+  add(T('r.slotCount'), diffs.length, charts.length, T('n.slotCount'));
   var aliasSl = aliasText(diffs);
-  add('档位别名', aliasSl, '—', 'ratingClassAlias：仅 songlist', aliasSl ? 'info' : 'empty');
-  add('首档难度', diffs.length ? ('class ' + diffs[0].ratingClass) : '', pc.difficulty, 'ratingClass ⇄ difficulty');
+  add(T('r.alias'), aliasSl, T('misc.dash'), T('n.alias'), aliasSl ? 'info' : 'empty');
+  add(T('r.firstSlot'), diffs.length ? ('class ' + diffs[0].ratingClass) : '', pc.difficulty, T('n.firstSlot'));
 
   var gradeRows = [];
   var allCls = uniqNum(Object.keys(slByClass).map(Number).concat(info.map(function (x) { return x.cls; })));
@@ -624,8 +708,10 @@ function buildReport(sl, p) {
     var sd = slByClass[cls];
     var hit = null;
     for (var h = 0; h < info.length; h++) if (info[h].cls === cls) { hit = info[h]; break; }
-    var slTxt = sd ? ('rating ' + sd.rating + (sd.ratingClassAlias !== undefined && sd.ratingClassAlias !== null ? ' · alias ' + sd.ratingClassAlias : '')) : '（无此档）';
-    var pjTxt = hit ? (hit.label + ' → ' + hit.path) : '（无此谱面）';
+    var slTxt = sd
+      ? (T('misc.rating') + sd.rating + (sd.ratingClassAlias !== undefined && sd.ratingClassAlias !== null ? T('misc.alias') + sd.ratingClassAlias : ''))
+      : T('g.none');
+    var pjTxt = hit ? (hit.label + ' → ' + hit.path) : T('g.noChart');
     var st2;
     if (!sd && !hit) st2 = 'empty';
     else if (!sd || !hit) st2 = 'diff';
@@ -716,28 +802,30 @@ function download(name, text) {
 function copyText(text) {
   var payload = toCrlf(text);
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(payload).then(function () { setStatus('已复制', 'ok'); },
-      function () { setStatus('复制失败', 'err'); });
+    navigator.clipboard.writeText(payload).then(function () { setStatus(T('st.copied'), 'ok'); },
+      function () { setStatus(T('st.copyFail'), 'err'); });
   } else {
     var ta = document.createElement('textarea');
     ta.value = payload; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); setStatus('已复制', 'ok'); }
-    catch (e) { setStatus('复制失败', 'err'); }
+    try { document.execCommand('copy'); setStatus(T('st.copied'), 'ok'); }
+    catch (e) { setStatus(T('st.copyFail'), 'err'); }
     ta.remove();
   }
 }
 function hintSl() {
   try {
     var w = parseSongList(slText.value);
-    $('slHint').textContent = slText.value.trim() ? (w.songs.length + ' 首 · ' + (w.shape === 'array' ? 'array' : '{"songs":[]}')) : '';
-  } catch (e) { $('slHint').textContent = slText.value.trim() ? 'JSON 无效' : ''; }
+    $('slHint').textContent = slText.value.trim()
+      ? T('hint.songs', w.songs.length, (w.shape === 'array' ? 'array' : '{"songs":[]}')) : '';
+  } catch (e) { $('slHint').textContent = slText.value.trim() ? T('hint.badJson') : ''; }
 }
 function hintPj() {
   try {
     var pj = parseArcProj(pjText.value);
     var n = (pj.charts || []).length;
-    $('pjHint').textContent = pjText.value.trim() ? (n + ' 谱面' + (pj.lastOpenedChartPath ? ' · ' + pj.lastOpenedChartPath : '')) : '';
-  } catch (e) { $('pjHint').textContent = pjText.value.trim() ? 'YAML 无效' : ''; }
+    $('pjHint').textContent = pjText.value.trim()
+      ? T('hint.charts', n, pj.lastOpenedChartPath || T('misc.dash')) : '';
+  } catch (e) { $('pjHint').textContent = pjText.value.trim() ? T('hint.badYaml') : ''; }
 }
 
 $('btnToPj').addEventListener('click', function () {
@@ -787,35 +875,39 @@ $('btnToSl').addEventListener('click', function () {
     var res = arcprojToSonglist(pj, opt);
     slText.value = serializeSongList(res.songs, res.shape);
     hintSl();
-    var msg = 'songlist.json ← ' + res.songs[0].difficulties.length + ' 档';
+    var msg = T('st.toSl', res.songs[0].difficulties.length);
     if (opt.classCount && res.songs[0].difficulties.length !== Number(opt.classCount)) {
-      msg += '（最高档 ' + diffByClass(res.songs[0].difficulties.length - 1).name + '，已扩到 ' + res.songs[0].difficulties.length + '）';
+      msg += T('st.expand', diffByClass(res.songs[0].difficulties.length - 1).name, res.songs[0].difficulties.length);
     }
     setStatus(msg, 'ok');
     if (slOld) renderReport(parseSongList(slText.value), pj);
-  } catch (e) { setStatus('错误：' + e.message, 'err'); }
+  } catch (e) { setStatus(T('st.error') + e.message, 'err'); }
 });
 
 function statusLabel(st) {
-  return st === 'eq' ? '一致' : (st === 'diff' ? '不同' : (st === 'info' ? '推断' : '空'));
+  return T('st.' + st);
 }
 function renderReport(sl, pj) {
   var rep = buildReport(sl, pj);
   var h = '';
-  h += '<div class="legend"><span class="tag eq">一致</span><span class="tag diff">不同</span><span class="tag info">推断</span><span class="tag empty">空</span></div>';
-  h += '<div class="scroll"><table><thead><tr><th style="width:150px">信息</th><th>songlist.json</th><th>project.arcproj</th><th style="width:90px">状态</th><th style="width:26%">映射</th></tr></thead><tbody>';
+  h += '<div class="legend"><span class="tag eq">' + T('st.eq') + '</span><span class="tag diff">' + T('st.diff')
+    + '</span><span class="tag info">' + T('st.info') + '</span><span class="tag empty">' + T('st.empty') + '</span></div>';
+  h += '<div class="scroll"><table><thead><tr><th style="width:150px">' + T('th.field') + '</th><th>songlist.json</th><th>project.arcproj</th>'
+    + '<th style="width:90px">' + T('g.status') + '</th><th style="width:26%">' + T('th.mapping') + '</th></tr></thead><tbody>';
   for (var i = 0; i < rep.rows.length; i++) {
     var r = rep.rows[i];
-    h += '<tr><td>' + esc(r.field) + '</td><td class="mono">' + esc(r.a || '—') + '</td><td class="mono">' + esc(r.b || '—') + '</td>'
+    h += '<tr><td>' + esc(r.field) + '</td><td class="mono">' + esc(r.a || T('misc.dash')) + '</td><td class="mono">' + esc(r.b || T('misc.dash')) + '</td>'
       + '<td><span class="tag ' + r.status + '">' + statusLabel(r.status) + '</span></td><td class="muted mono">' + esc(r.note) + '</td></tr>';
   }
   h += '</tbody></table></div>';
 
-  h += '<h3>逐档</h3><div class="scroll"><table><thead><tr><th style="width:90px">档位</th><th style="width:60px">编号</th><th>songlist.json</th><th>project.arcproj</th><th style="width:24%">谱师（alias / charter）</th><th style="width:80px">状态</th></tr></thead><tbody>';
+  h += '<h3>' + T('g.slot') + '</h3><div class="scroll"><table><thead><tr><th style="width:90px">' + T('g.slot') + '</th>'
+    + '<th style="width:60px">' + T('g.class') + '</th><th>songlist.json</th><th>project.arcproj</th>'
+    + '<th style="width:24%">' + T('g.chartist') + '</th><th style="width:80px">' + T('g.status') + '</th></tr></thead><tbody>';
   for (var g = 0; g < rep.grades.length; g++) {
     var x = rep.grades[g];
     h += '<tr><td>' + esc(x.name) + '</td><td class="mono">' + x.cls + '</td><td class="mono">' + esc(x.a) + '</td><td class="mono">' + esc(x.b) + '</td>'
-      + '<td class="mono">' + esc(x.designerA || '—') + ' ⇄ ' + esc(x.designerB || '—')
+      + '<td class="mono">' + esc(x.designerA || T('misc.dash')) + ' ⇄ ' + esc(x.designerB || T('misc.dash'))
       + (x.designerStatus === 'diff' ? ' <span class="tag diff">≠</span>' : '') + '</td>'
       + '<td><span class="tag ' + x.status + '">' + statusLabel(x.status) + '</span></td></tr>';
   }
@@ -835,8 +927,8 @@ function runCheck() {
     var diffN = 0, i;
     for (i = 0; i < rep.rows.length; i++) if (rep.rows[i].status === 'diff') diffN++;
     for (i = 0; i < rep.grades.length; i++) if (rep.grades[i].status === 'diff') diffN++;
-    setStatus(diffN ? (diffN + ' 处不同') : '无差异', diffN ? '' : 'ok');
-  } catch (e) { setStatus('错误：' + e.message, 'err'); }
+    setStatus(diffN ? T('st.diffN', diffN) : T('st.same'), diffN ? '' : 'ok');
+  } catch (e) { setStatus(T('st.error') + e.message, 'err'); }
 }
 $('btnCheck').addEventListener('click', runCheck);
 $('btnCheckTop').addEventListener('click', runCheck);
@@ -942,6 +1034,90 @@ wireDrop(pjText, afterLoadPj);
 
 slText.addEventListener('input', hintSl);
 pjText.addEventListener('input', hintPj);
+
+/* ---------- 静态对照表（随语言重绘） ---------- */
+var MAP_ROWS = [
+  { k: 'row.title', sl: 'songs[].title_localized.en', pj: 'charts[].title', m: 'en ⇄ title' },
+  { k: 'row.artist', sl: 'songs[].artist', pj: 'charts[].composer', m: 'artist ⇄ composer' },
+  { k: 'row.charter', sl: 'difficulties[].chartDesigner', pj: 'charts[].alias / charter', mk: 'm.charter' },
+  { k: 'row.bpm', sl: 'bpm / bpm_base', pj: 'bpmText / baseBpm', m: '128.012 ⇄ 128.009995 (float32)' },
+  { k: 'row.audio', sl: 'base.ogg', pj: 'charts[].audioPath', mk: 'm.audio' },
+  { k: 'row.jacket', sl: 'bg → base.jpg / base_256.jpg', pj: 'charts[].jacketPath', m: 'bg ⇄ jacketPath' },
+  { k: 'row.slot', sl: 'difficulties[].ratingClass', pj: 'charts[].difficulty', m: '0 Past · 1 Present · 2 Future · 3 Beyond · 4 Eternal' },
+  { k: 'row.file', sl: 'ratingClass → N.aff', pj: 'charts[].chartPath', m: '2.aff=Future · 3.aff=Beyond · 4.aff=Eternal' },
+  { k: 'row.alias', sl: 'difficulties[].ratingClassAlias', pj: '—', mk: 'm.alias', muted: true },
+  { k: 'row.rating', sl: 'difficulties[].rating', pjK: 'x.ratingPj', m: 'Future 9 ⇄ rating 9' },
+  { k: 'row.preview', sl: 'audioPreviewEnd', pj: 'previewEnd', mk: 'm.preview' },
+  { k: 'row.struct', sl: 'songs[] → difficulties[]', pj: 'charts[]', mk: 'm.struct' }
+];
+var SIDE_ROWS = [
+  ['idx / set / purchase / side / bg', 'lastOpenedChartPath / difficultyColor'],
+  ['date / version / audioPreview', 'syncBaseBpm'],
+  ['difficulties[].ratingClassAlias', 'lastWorkingTiming'],
+  ['jacketDesigner', '—']
+];
+function renderFieldTables() {
+  var b = $('mapBody');
+  if (b) {
+    var h = '';
+    for (var i = 0; i < MAP_ROWS.length; i++) {
+      var r = MAP_ROWS[i];
+      var pjCell = r.pjK ? T(r.pjK) : r.pj;
+      h += '<tr><td>' + esc(T(r.k)) + '</td>'
+        + '<td class="mono">' + esc(r.sl) + '</td>'
+        + '<td class="' + (r.muted ? 'muted' : 'mono') + '">' + esc(pjCell) + '</td>'
+        + '<td class="mono">' + esc(r.mk ? T(r.mk) : r.m) + '</td></tr>';
+    }
+    b.innerHTML = h;
+  }
+  var s = $('sideBody');
+  if (s) {
+    var h2 = '';
+    for (var j = 0; j < SIDE_ROWS.length; j++) {
+      var right = SIDE_ROWS[j][1];
+      h2 += '<tr><td class="mono">' + esc(SIDE_ROWS[j][0]) + '</td>'
+        + '<td class="' + (right === '—' ? 'muted' : 'mono') + '">' + esc(right) + '</td></tr>';
+    }
+    s.innerHTML = h2;
+  }
+}
+
+/* ---------- 语言切换 ---------- */
+function refreshReport() {
+  try {
+    if (!slText.value.trim() || !pjText.value.trim()) return;
+    renderReport(parseSongList(slText.value), parseArcProj(pjText.value));
+  } catch (e) { }
+}
+function applyLang(lang) {
+  LANG = (lang === 'en') ? 'en' : 'zh';
+  try { document.documentElement.lang = (LANG === 'en' ? 'en' : 'zh-CN'); } catch (e) { }
+  var nl = document.querySelectorAll ? document.querySelectorAll('[data-i18n]') : [];
+  for (var i = 0; i < nl.length; i++) nl[i].textContent = T(nl[i].getAttribute('data-i18n'));
+  renderFieldTables();
+  hintSl(); hintPj();
+  var btns = document.querySelectorAll ? document.querySelectorAll('[data-lang]') : [];
+  for (var j = 0; j < btns.length; j++) {
+    if (btns[j].getAttribute('data-lang') === LANG) btns[j].classList.add('on');
+    else btns[j].classList.remove('on');
+  }
+  try { localStorage.setItem('slst2arcproj.lang', LANG); } catch (e) { }
+  refreshReport();
+}
+(function wireLang() {
+  var btns = document.querySelectorAll ? document.querySelectorAll('[data-lang]') : [];
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () { applyLang(this.getAttribute('data-lang')); });
+  }
+})();
+
+var savedLang = '';
+try { savedLang = localStorage.getItem('slst2arcproj.lang') || ''; } catch (e) { }
+if (!savedLang) {
+  var nav = (navigator.language || navigator.userLanguage || 'zh');
+  savedLang = /^zh/i.test(nav) ? 'zh' : 'en';
+}
+applyLang(savedLang);
 </script>
 </body>
 </html>
